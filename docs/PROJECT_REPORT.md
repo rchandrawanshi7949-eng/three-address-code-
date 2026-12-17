@@ -9,8 +9,8 @@
 ### Cover Page
 - **Project Title:** Three-Address Code (TAC) Generator for C in Compiler Design
 - **Repository:** `https://github.com/rchandrawanshi7949-eng/three-address-code-`
-- **Student Name(s):** `<Enter Student Name>`
-- **University Roll Number:** `<Enter Roll Number>`
+- **Student Name(s):** Rupesh Kumar Rawani
+- **Student Code / Roll Number:** BWU/BTS/24/388
 - **Department:** Department of Computer Science & Engineering
 - **University / Institute Name:** `<Enter University / College Name>`
 - **Academic Year:** `2026–2027`
@@ -18,7 +18,7 @@
 ---
 
 ### Certificate
-This is to certify that the project entitled **"Three-Address Code (TAC) Generator for C in Compiler Design"** is a bonafide work carried out by `<Student Name>` (`<Roll Number>`) in partial fulfillment of the requirements for the award of the degree of **Bachelor of Technology (B.Tech) in Computer Science & Engineering** during the academic year `2026–2027`.
+This is to certify that the project entitled **"Three-Address Code (TAC) Generator for C in Compiler Design"** is a bonafide work carried out by **Rupesh Kumar Rawani** (`BWU/BTS/24/388`) in partial fulfillment of the requirements for the award of the degree of **Bachelor of Technology (B.Tech) in Computer Science & Engineering** during the academic year `2026–2027`.
 
 | Supervisor / Guide | Head of Department |
 |---|---|
@@ -32,7 +32,7 @@ I hereby declare that the project work entitled **"Three-Address Code (TAC) Gene
 
 **Date:** `<Date>`  
 **Place:** `<Place>`  
-**Signature of Student:** `<Signature>`
+**Signature of Student:** Rupesh Kumar Rawani (`BWU/BTS/24/388`)
 
 ---
 
