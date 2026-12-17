@@ -188,6 +188,30 @@ presetSelect.addEventListener('change', () => {
 optimizeToggle.addEventListener('change', runCompile);
 sourceInput.addEventListener('input', runCompile);
 
-// Initialize
-sourceInput.value = PRESETS.full_c;
+// Initialize from URL query parameters if provided
+const params = new URLSearchParams(window.location.search);
+const initialPreset = params.get('preset');
+const initialTab = params.get('tab');
+const initialOpt = params.get('opt');
+
+if (initialPreset && PRESETS[initialPreset]) {
+  presetSelect.value = initialPreset;
+  sourceInput.value = PRESETS[initialPreset];
+} else {
+  sourceInput.value = PRESETS.full_c;
+}
+
+if (initialOpt === '1' || initialOpt === 'true') {
+  optimizeToggle.checked = true;
+}
+
+if (initialTab && tabs.some((t) => t.dataset.tab === initialTab)) {
+  activeTab = initialTab;
+  tabs.forEach((t) => {
+    const isMatch = t.dataset.tab === initialTab;
+    t.classList.toggle('active', isMatch);
+    t.setAttribute('aria-selected', String(isMatch));
+  });
+}
+
 runCompile();

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>B.Tech CSE Project Report — Three-Address Code Generator</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 1in 1in 1in 1.5in;
+      @bottom-center {
+        content: counter(page);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 11pt;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #111;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .page {
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px auto;
+      padding: 1in 1in 1in 1.5in;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+    .toolbar button {
+      background: #4f46e5;
+      color: #fff;
+      border: 0;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 10px;
+      font-weight: 600;
+    }
+
+    h1.chapter {
+      font-size: 16pt;
+      font-weight: bold;
+      text-align: center;
+      text-transform: uppercase;
+      margin: 0 0 18pt 0;
+      color: #1f4e79;
+    }
+
+    h2 {
+      font-size: 14pt;
+      font-weight: bold;
+      margin: 14pt 0 6pt 0;
+      color: #1f4e79;
+    }
+
+    p, li {
+      font-size: 12pt;
+      line-height: 1.5;
+      text-align: justify;
+      margin: 0 0 8pt 0;
+    }
+
+    ul, ol {
+      margin: 0 0 10pt 0;
+      padding-left: 22pt;
+    }
+
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      min-height: 245mm;
+    }
+    .cover h1 {
+      font-size: 20pt;
+      font-weight: bold;
+      margin: 24pt 0 10pt 0;
+    }
+    .cover h2 {
+      font-size: 15pt;
+      color: #111;
+      text-align: center;
+      margin: 8pt 0;
+    }
+    .cover p {
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10pt 0 14pt 0;
+      font-size: 11pt;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 6pt 8pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e9eff7;
+      font-weight: bold;
+    }
+
+    figure {
+      margin: 12pt 0 16pt 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figure img {
+      max-width: 100%;
+      border: 1px solid #999;
+      border-radius: 3px;
+    }
+    figcaption {
+      font-size: 11pt;
+      font-style: italic;
+      margin-top: 6pt;
+      text-align: center;
+    }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 48pt;
+    }
+    .sig-row div {
+      width: 42%;
+      border-top: 1px solid #111;
+      padding-top: 6pt;
+      text-align: center;
+    }
+    code {
+      font-family: "Courier New", monospace;
+      font-size: 10.5pt;
+      background: #f3f4f6;
+      padding: 1pt 3pt;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    A4 Times New Roman Report
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- COVER PAGE -->
+  <section class="page cover">
+    <div>
+      <p><strong>A PROJECT REPORT</strong></p>
+      <p>ON</p>
+      <h1>THREE-ADDRESS CODE (TAC) GENERATOR FOR C IN COMPILER DESIGN</h1>
+      <p><em>Submitted in partial fulfillment of the requirements for the award of the degree of</em></p>
+      <h2>BACHELOR OF TECHNOLOGY</h2>
+      <p>IN</p>
+      <h2>COMPUTER SCIENCE &amp; ENGINEERING</h2>
+    </div>
+    <div>
+      <p><strong>Submitted By:</strong></p>
+      <p>&lt;Student Name&gt; (&lt;University Roll Number&gt;)</p>
+      <p style="margin-top: 14pt;"><strong>Under the Guidance of:</strong></p>
+      <p>&lt;Guide Name&gt;, Assistant Professor</p>
+    </div>
+    <div>
+      <p><strong>DEPARTMENT OF COMPUTER SCIENCE &amp; ENGINEERING</strong></p>
+      <p>&lt;UNIVERSITY / INSTITUTE NAME&gt;</p>
+      <p><strong>ACADEMIC YEAR 2026–2027</strong></p>
+    </div>
+  </section>
+
+  <!-- PRELIMINARY PAGES -->
+  <section class="page">
+    <h1 class="chapter">Certificate</h1>
+    <p>
+      This is to certify that the project report entitled <strong>“Three-Address Code (TAC) Generator for C in Compiler Design”</strong>
+      is a bonafide record of the project work carried out by <strong>&lt;Student Name&gt;</strong> (Roll No.: &lt;University Roll Number&gt;)
+      under my supervision and guidance, in partial fulfillment of the requirements for the award of the degree of
+      <strong>Bachelor of Technology in Computer Science &amp; Engineering</strong> during the academic year 2026–2027.
+    </p>
+    <div class="sig-row">
+      <div><strong>Project Guide</strong><br/>&lt;Guide Name&gt;</div>
+      <div><strong>Head of Department</strong><br/>&lt;HOD Name&gt;</div>
+    </div>
+
+    <h1 class="chapter" style="margin-top: 40pt;">Declaration</h1>
+    <p>
+      I hereby declare that the project work entitled <strong>“Three-Address Code (TAC) Generator for C in Compiler Design”</strong>
+      submitted to &lt;University Name&gt; is an authentic record of my own work carried out under the guidance of &lt;Guide Name&gt;.
+      The content of this report has not been submitted elsewhere for any other degree or diploma.
+    </p>
+    <p style="margin-top: 24pt;"><strong>Date:</strong> &lt;Date&gt; &nbsp;&nbsp;&nbsp;&nbsp; <strong>Signature of Student:</strong> ______________________</p>
+
+    <h1 class="chapter" style="margin-top: 36pt;">Acknowledgement</h1>
+    <p>
+      I express my sincere gratitude to my project guide &lt;Guide Name&gt; and the Head of the Department of Computer Science &amp; Engineering
+      for their constant support, constructive suggestions, and encouragement throughout this project. I also thank my peers and faculty members
+      for their valuable insights during testing and documentation.
+    </p>
+  </section>
+
+  <!-- ABSTRACT & TOC -->
+  <section class="page">
+    <h1 class="chapter">Abstract</h1>
+    <p>
+      Intermediate Code Generation (ICG) is a pivotal phase in compiler design that bridges the language-dependent front-end
+      and the machine-dependent back-end. <strong>Three-Address Code (TAC)</strong> is a linearized intermediate representation in which
+      each instruction contains at most one operator and up to three addresses.
+    </p>
+    <p>
+      This project presents a complete, zero-dependency <strong>Three-Address Code Generator for C</strong> implemented in Node.js ES Modules.
+      It supports full C programs beginning with <code>#include</code> and <code>#define</code> directives through <code>int main()</code> and
+      <code>return 0;</code>, including arithmetic, relational, bitwise, and short-circuit logical expressions, control-flow constructs
+      (<code>if/else</code>, <code>while</code>, <code>do-while</code>, <code>for</code>, <code>switch/case</code>, <code>break</code>, <code>continue</code>),
+      1D arrays, pointers (<code>&amp;</code>, <code>*</code>), type casts, and function calls (<code>printf</code>, <code>scanf</code>, user functions).
+      The system outputs 3-Address Code, Quadruples, Triples, Indirect Triples, and Basic Blocks with Control-Flow Graph (CFG) successors,
+      alongside an iterative local optimizer and an interactive web visualizer verified by 10/10 automated unit tests.
+    </p>
+
+    <h1 class="chapter" style="margin-top: 24pt;">Table of Contents</h1>
+    <table>
+      <thead><tr><th>Section</th><th>Title</th></tr></thead>
+      <tbody>
+        <tr><td>Preliminary Pages</td><td>Cover Page, Certificate, Declaration, Acknowledgement, Abstract, Lists</td></tr>
+        <tr><td>Chapter 1</td><td>Introduction (Background, Problem Statement, Objectives, Scope, Motivation)</td></tr>
+        <tr><td>Chapter 2</td><td>Literature Review (Existing Systems, Limitations, Proposed System)</td></tr>
+        <tr><td>Chapter 3</td><td>System Analysis and Requirements (Functional, Non-Functional, Hardware, Software, Feasibility)</td></tr>
+        <tr><td>Chapter 4</td><td>System Design and Architecture (Architecture, DFD, Use Case, Flowchart, Modules)</td></tr>
+        <tr><td>Chapter 5</td><td>Methodology and Implementation (Grammar, TAC Instruction Set, Algorithms, Tools)</td></tr>
+        <tr><td>Chapter 6</td><td>Results and Discussion (Setup, Output Screenshots, Test Evaluation, Analysis)</td></tr>
+        <tr><td>Chapter 7</td><td>Conclusion and Future Scope (Conclusion, Limitations, Future Enhancements)</td></tr>
+        <tr><td>Final Pages</td><td>References / Bibliography &amp; Appendix</td></tr>
+      </tbody>
+    </table>
+
+    <h2>List of Abbreviations</h2>
+    <ul>
+      <li><strong>AST:</strong> Abstract Syntax Tree</li>
+      <li><strong>CFG:</strong> Control Flow Graph</li>
+      <li><strong>CLI:</strong> Command-Line Interface</li>
+      <li><strong>DFD:</strong> Data Flow Diagram</li>
+      <li><strong>ICG:</strong> Intermediate Code Generation</li>
+      <li><strong>IR:</strong> Intermediate Representation</li>
+      <li><strong>TAC:</strong> Three-Address Code</li>
+    </ul>
+  </section>
+
+  <!-- CHAPTER 1 & 2 -->
+  <section class="page">
+    <h1 class="chapter">Chapter 1: Introduction</h1>
+    <h2>1.1 Introduction to the Project</h2>
+    <p>
+      A compiler translates high-level source programs written in languages such as C into target machine instructions.
+      To achieve modularity and retargetability, compilers lower the parsed Abstract Syntax Tree (AST) into an Intermediate
+      Representation (IR) known as <strong>Three-Address Code (TAC)</strong>. This project implements a complete C-to-TAC compiler
+      front-end with an interactive web visualizer and command-line interface.
+    </p>
+    <h2>1.2 Background of the Project</h2>
+    <p>
+      As formalized in Aho, Lam, Sethi, and Ullman’s <em>Compilers: Principles, Techniques, and Tools</em>, Three-Address Code
+      decomposes nested expressions into elementary three-address statements using compiler-generated temporaries (<code>t0</code>, <code>t1</code>, ...)
+      and control-flow labels (<code>L0</code>, <code>L1</code>, ...).
+    </p>
+    <h2>1.3 Problem Statement</h2>
+    <p>
+      Students studying compiler design often find it difficult to trace how full C programs—from <code>#include</code> and <code>#define</code>
+      through loops, <code>switch-case</code>, short-circuit boolean logic, arrays, and function calls—lower into TAC, Quadruples, Triples,
+      Indirect Triples, and Basic Blocks. Production compilers such as GCC emit low-level SSA/GIMPLE dumps that obscure these classical tables.
+    </p>
+    <h2>1.4 Objectives of the Project</h2>
+    <ul>
+      <li>Design a C preprocessor, lexer, and recursive-descent parser supporting C programs up to <code>return 0;</code>.</li>
+      <li>Generate Three-Address Code for expressions, control flow, arrays, pointers, and function calls.</li>
+      <li>Produce Quadruples, Triples, Indirect Triples, and Basic Blocks with CFG successor edges.</li>
+      <li>Implement an iterative local optimizer (constant folding, algebraic simplification, copy propagation, dead temp elimination).</li>
+      <li>Provide an interactive Web Visualizer, CLI, and automated unit test suite.</li>
+    </ul>
+    <h2>1.5 Scope &amp; 1.6 Motivation</h2>
+    <p>
+      The project focuses on intermediate code generation and local optimization for C programs without requiring native compiler toolchains.
+      By rendering all IR views side by side in real time, learners can immediately observe the impact of each C construct and optimization pass.
+    </p>
+
+    <h1 class="chapter" style="margin-top: 22pt;">Chapter 2: Literature Review</h1>
+    <h2>2.1 Overview of Existing Research &amp; 2.2 Related Work</h2>
+    <p>
+      Classical compiler literature establishes TAC, Quadruples, Triples, and Indirect Triples as the standard representation prior to SSA
+      and machine code generation. Interactive tools like Compiler Explorer (Godbolt) popularized live side-by-side compiler inspection.
+    </p>
+    <h2>2.3 Existing System &amp; 2.4 Limitations</h2>
+    <p>
+      Manual paper-based TAC translation is error-prone for nested loops and short-circuit boolean expressions, while native compiler dumps
+      (<code>gcc -fdump-tree-gimple</code>) require local C toolchains and do not output Quadruples or Triples tables.
+    </p>
+    <h2>2.5 Proposed System</h2>
+    <p>
+      The proposed system executes in pure JavaScript ES Modules (Node.js and browser) with zero external dependencies, providing instant
+      compilation, interactive IR tabs, and automated verification.
+    </p>
+  </section>
+
+  <!-- CHAPTER 3 & 4 -->
+  <section class="page">
+    <h1 class="chapter">Chapter 3: System Analysis and Requirements</h1>
+    <h2>3.1 Functional Requirements</h2>
+    <ul>
+      <li>Preprocess <code>#include</code> and expand <code>#define</code> macros while preserving source line numbers.</li>
+      <li>Tokenize and parse C declarations, expressions, control flow, arrays, pointers, and functions.</li>
+      <li>Generate TAC, Quadruples, Triples, Indirect Triples, Basic Blocks, and optional optimized IR.</li>
+      <li>Report lexical, syntax, and TAC errors with phase, line, and column.</li>
+    </ul>
+    <h2>3.2 Non-Functional Requirements</h2>
+    <p>
+      Compilation completes in under 20 ms for typical C programs, enabling live-as-you-type visualization across Windows, Linux, and macOS.
+    </p>
+    <h2>3.3 Hardware &amp; 3.4 Software Requirements</h2>
+    <table>
+      <thead><tr><th>Category</th><th>Specification</th></tr></thead>
+      <tbody>
+        <tr><td>Hardware</td><td>Dual-core 1.6 GHz+ CPU, 2 GB+ RAM, 50 MB disk, 1280×720+ display</td></tr>
+        <tr><td>Software</td><td>Node.js v18+ (tested on v24.13.1), Modern Browser (Chrome/Edge/Firefox), Git</td></tr>
+      </tbody>
+    </table>
+    <h2>3.5 Feasibility Study</h2>
+    <p>
+      Zero external npm dependencies ensure high technical, operational, and economic feasibility.
+    </p>
+
+    <h1 class="chapter" style="margin-top: 20pt;">Chapter 4: System Design and Architecture</h1>
+    <h2>4.1 System Architecture &amp; 4.2 Architecture Diagram</h2>
+    <p>
+      The compiler pipeline is organized into modular stages: Preprocessor &amp; Lexer → Recursive-Descent Parser → TAC Generator → Local Optimizer → IR Formatters.
+    </p>
+    <figure>
+      <svg viewBox="0 0 760 110" width="100%" height="95" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1f4e79"/></marker></defs>
+        <g font-family="Times New Roman, serif" font-size="12" text-anchor="middle">
+          <rect x="10" y="30" width="105" height="45" rx="5" fill="#e9eff7" stroke="#1f4e79"/><text x="62" y="57">C Source</text>
+          <rect x="138" y="30" width="115" height="45" rx="5" fill="#e9eff7" stroke="#1f4e79"/><text x="195" y="57">Lexer</text>
+          <rect x="276" y="30" width="115" height="45" rx="5" fill="#e9eff7" stroke="#1f4e79"/><text x="333" y="57">Parser (AST)</text>
+          <rect x="414" y="30" width="125" height="45" rx="5" fill="#e9eff7" stroke="#1f4e79"/><text x="476" y="57">TAC Generator</text>
+          <rect x="562" y="30" width="185" height="45" rx="5" fill="#e9eff7" stroke="#1f4e79"/><text x="654" y="50">Optimizer &amp; IR</text><text x="654" y="66" font-size="10">(Quadruples/Triples/CFG)</text>
+          <line x1="115" y1="52" x2="136" y2="52" stroke="#1f4e79" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="253" y1="52" x2="274" y2="52" stroke="#1f4e79" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="391" y1="52" x2="412" y2="52" stroke="#1f4e79" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="539" y1="52" x2="560" y2="52" stroke="#1f4e79" stroke-width="1.5" marker-end="url(#arr)"/>
+        </g>
+      </svg>
+      <figcaption>Figure 4.1: Modular System Architecture of the TAC Generator</figcaption>
+    </figure>
+
+    <h2>4.3 Module Description</h2>
+    <ul>
+      <li><code>src/lexer.js</code> — C preprocessor (<code>#include</code>, <code>#define</code>) and tokenizer.</li>
+      <li><code>src/parser.js</code> — Recursive-descent parser constructing the AST.</li>
+      <li><code>src/tacGenerator.js</code> — Lowers AST nodes into Three-Address Code instructions.</li>
+      <li><code>src/optimizer.js</code> — Iterative constant folding, algebraic identities, copy propagation, and dead temp removal.</li>
+      <li><code>src/representations.js</code> — Produces Quadruples, Triples, Indirect Triples, and Basic Blocks.</li>
+      <li><code>src/cli.js</code> &amp; <code>server.js</code> / <code>public/</code> — CLI and Interactive Web Visualizer.</li>
+    </ul>
+  </section>
+
+  <!-- CHAPTER 5 -->
+  <section class="page">
+    <h1 class="chapter">Chapter 5: Methodology and Implementation</h1>
+    <h2>5.1 Methodology</h2>
+    <p>
+      The compiler uses syntax-directed translation over a deterministic recursive-descent AST. Expressions evaluate bottom-up,
+      allocating fresh temporaries (<code>t0</code>, <code>t1</code>, ...), while control-flow statements emit conditional/unconditional jumps
+      targeting fresh labels (<code>L0</code>, <code>L1</code>, ...).
+    </p>
+    <h2>5.2 Supported Three-Address Code Instruction Set</h2>
+    <table>
+      <thead><tr><th>Instruction Form</th><th>Example</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Assignment</td><td><code>x = t1</code></td><td>Copy operand to variable</td></tr>
+        <tr><td>Binary Operation</td><td><code>t0 = a + b</code></td><td>Arithmetic, bitwise, relational op</td></tr>
+        <tr><td>Unary / Cast</td><td><code>t0 = -c</code>, <code>t1 = (int) 10.5</code></td><td>Negation, logical/bitwise NOT, address/deref, cast</td></tr>
+        <tr><td>Branching</td><td><code>ifFalse t0 goto L1</code>, <code>goto L2</code></td><td>Conditional and unconditional jumps</td></tr>
+        <tr><td>Array Access</td><td><code>alloc arr, 3</code>, <code>t0 = arr[i]</code></td><td>Array allocation, load, and store</td></tr>
+        <tr><td>Function Call</td><td><code>param x</code>, <code>t0 = call fn, 2</code></td><td>Parameter passing and invocation</td></tr>
+      </tbody>
+    </table>
+    <h2>5.3 Key Algorithms</h2>
+    <ul>
+      <li><strong>Short-Circuit Boolean Translation:</strong> <code>&amp;&amp;</code> and <code>||</code> emit conditional jumps so the second operand is evaluated only when needed.</li>
+      <li><strong>Basic Block Leader Algorithm:</strong> Identifies leaders at index 0, labels/function entries, and instructions immediately following branches or returns, then links CFG successor edges.</li>
+      <li><strong>Iterative Local Optimization:</strong> Executes up to 5 fixed-point passes per basic block for constant folding, algebraic identities (<code>x + 0</code>, <code>x * 1</code>, <code>x * 0</code>), temporary propagation, and dead temporary elimination.</li>
+    </ul>
+    <h2>5.4 Tools and Technologies Used</h2>
+    <p>
+      JavaScript (ES Modules), Node.js v24.13.1, HTML5, CSS3, Node built-in <code>node:test</code> runner, and Git/GitHub.
+    </p>
+  </section>
+
+  <!-- CHAPTER 6: RESULTS & SCREENSHOTS -->
+  <section class="page">
+    <h1 class="chapter">Chapter 6: Results and Discussion</h1>
+    <h2>6.1 Experimental Setup</h2>
+    <p>
+      All experiments and UI captures were executed on Windows using Node.js v24.13.1 and the local HTTP server at <code>http://localhost:3000</code>.
+    </p>
+    <h2>6.2 Output Screenshots</h2>
+    <figure>
+      <img src="screenshots/01_tac_full_c.png" alt="Full C Program 3-Address Code Output" />
+      <figcaption>Figure 6.1: Live Web Visualizer compiling a full C program (#include &lt;stdio.h&gt; to return 0;) into 3-Address Code.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/02_quadruples.png" alt="Quadruples Table" />
+      <figcaption>Figure 6.2: Quadruples representation (op, arg1, arg2, result).</figcaption>
+    </figure>
+  </section>
+
+  <section class="page">
+    <figure>
+      <img src="screenshots/03_triples.png" alt="Triples Table" />
+      <figcaption>Figure 6.3: Triples representation (op, arg1, arg2) using (index) references.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/04_basic_blocks.png" alt="Basic Blocks and CFG" />
+      <figcaption>Figure 6.4: Basic Blocks and Control-Flow Graph successors for if-else, ternary, and switch-case.</figcaption>
+    </figure>
+  </section>
+
+  <section class="page">
+    <figure>
+      <img src="screenshots/05_optimized_loops.png" alt="Optimized TAC Output" />
+      <figcaption>Figure 6.5: Optimized 3-Address Code output for Loops, ++ &amp; Arrays with Optimize IR enabled.</figcaption>
+    </figure>
+    <h2>6.3 Performance &amp; Automated Test Evaluation</h2>
+    <table>
+      <thead><tr><th>Test Suite Scope</th><th>Cases</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Arithmetic, Precedence, Unary Minus, Quadruples &amp; Triples</td><td>1</td><td>Pass</td></tr>
+        <tr><td>Control Flow (<code>if-else</code>, <code>while</code>, <code>for</code>, <code>do-while</code>, <code>switch-case</code>, <code>break</code>, <code>continue</code>)</td><td>3</td><td>Pass</td></tr>
+        <tr><td>Short-Circuit Boolean Operators (<code>&amp;&amp;</code>, <code>||</code>) &amp; Ternary</td><td>1</td><td>Pass</td></tr>
+        <tr><td>Arrays, Functions, Indirect Triples, Optimizer &amp; Error Diagnostics</td><td>4</td><td>Pass</td></tr>
+        <tr><td>Full C Program (<code>#include</code>, <code>#define</code>, <code>int main()</code>, <code>printf</code>, <code>scanf</code>, <code>return 0</code>)</td><td>1</td><td>Pass</td></tr>
+        <tr><td><strong>Total (<code>node --test tests/tac.test.js</code>)</strong></td><td><strong>10</strong></td><td><strong>10/10 Passed</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CHAPTER 7 & REFERENCES -->
+  <section class="page">
+    <h1 class="chapter">Chapter 7: Conclusion and Future Scope</h1>
+    <h2>7.1 Conclusion</h2>
+    <p>
+      The Three-Address Code Generator project successfully translates complete C programs—from <code>#include</code> and <code>#define</code>
+      to <code>return 0;</code>—into Three-Address Code, Quadruples, Triples, Indirect Triples, and Basic Blocks. Both the CLI and the
+      interactive web visualizer provide clear, verifiable intermediate representations backed by 10 passing automated tests.
+    </p>
+    <h2>7.2 Limitations</h2>
+    <ul>
+      <li>Supports 1D arrays and basic pointer operations; <code>struct</code>/<code>union</code> and multidimensional arrays are not yet supported.</li>
+      <li>Optimizations operate locally within basic blocks rather than across global control-flow paths.</li>
+    </ul>
+    <h2>7.3 Future Enhancements</h2>
+    <ul>
+      <li>Implement global data-flow analysis (liveness analysis, reaching definitions, and SSA form).</li>
+      <li>Add target assembly generation (x86-64 or RISC-V) from the generated Three-Address Code.</li>
+      <li>Extend grammar support to <code>struct</code>, <code>typedef</code>, and multidimensional arrays.</li>
+    </ul>
+
+    <h1 class="chapter" style="margin-top: 28pt;">References</h1>
+    <ol>
+      <li>A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, <em>Compilers: Principles, Techniques, and Tools</em>, 2nd ed., Pearson Education, 2006.</li>
+      <li>K. D. Cooper and L. Torczon, <em>Engineering a Compiler</em>, 2nd ed., Morgan Kaufmann, 2011.</li>
+      <li>ISO/IEC 9899:1999 (C99 Programming Language Standard).</li>
+      <li>Project GitHub Repository: <code>https://github.com/rchandrawanshi7949-eng/three-address-code-</code></li>
+    </ol>
+  </section>
+</body>
+</html>
