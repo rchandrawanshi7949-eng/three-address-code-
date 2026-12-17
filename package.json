@@ -1,0 +1,21 @@
+{
+  "name": "three-address-code-generator",
+  "version": "1.0.0",
+  "description": "A complete Three-Address Code (TAC) generator in compiler design with Lexer, Parser, AST, Quadruples, Triples, Basic Blocks, Optimizer, CLI, and Web Visualizer.",
+  "type": "module",
+  "main": "src/compiler.js",
+  "scripts": {
+    "start": "node src/cli.js",
+    "serve": "node server.js",
+    "test": "node --test tests/tac.test.js"
+  },
+  "keywords": [
+    "compiler-design",
+    "three-address-code",
+    "tac",
+    "quadruples",
+    "triples",
+    "intermediate-code-generation"
+  ],
+  "license": "MIT"
+}

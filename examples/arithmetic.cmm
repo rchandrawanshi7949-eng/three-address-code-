@@ -1,0 +1,5 @@
+// Arithmetic expression with unary minus and operator precedence
+int a = 10;
+int b = 20;
+int c = 4;
+int result = (a + b) * -c + 2 * 3;

@@ -1,0 +1,10 @@
+// Conditional branching with short-circuit boolean logic
+int x = 5;
+int y = 12;
+int max;
+
+if (x > 0 && y > x) {
+    max = y;
+} else {
+    max = x;
+}

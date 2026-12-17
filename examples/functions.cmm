@@ -1,0 +1,7 @@
+// Function declaration and invocation
+func square(int n) {
+    return n * n;
+}
+
+int val = 7;
+int ans = square(val + 1);

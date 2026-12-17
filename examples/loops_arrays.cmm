@@ -1,0 +1,8 @@
+// Loops and 1D array indexing
+int arr[5];
+int sum = 0;
+
+for (int i = 0; i < 5; i = i + 1) {
+    arr[i] = i * 2;
+    sum = sum + arr[i];
+}

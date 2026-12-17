@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three-Address Code (TAC) Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">Compiler Design</span>
+      <h1>Three-Address Code (TAC) Generator</h1>
+    </div>
+    <div class="controls">
+      <label class="select-wrap">
+        <span>Preset:</span>
+        <select id="presetSelect" aria-label="Load example program">
+          <option value="full_c">Full C Program (main + printf)</option>
+          <option value="control_flow">If-Else, Switch &amp; Ternary</option>
+          <option value="loops_arrays">Loops, ++ &amp; Arrays</option>
+          <option value="functions">C Functions &amp; Recursion</option>
+        </select>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="optimizeToggle" />
+        <span>Optimize IR</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="pane editor-pane" aria-label="Source Code Editor">
+      <div class="pane-header">
+        <h2>C Source Code</h2>
+        <span id="statusBadge" class="status-ok">Ready</span>
+      </div>
+      <textarea
+        id="sourceInput"
+        spellcheck="false"
+        aria-label="Mini-C source code"
+      ></textarea>
+      <div id="errorBanner" class="error-banner" hidden role="alert"></div>
+    </section>
+
+    <section class="pane output-pane" aria-label="Compiler Output">
+      <div class="tabs" role="tablist" aria-label="Intermediate Representations">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="tac">3-Address Code</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="quadruples">Quadruples</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="triples">Triples</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="indirect">Indirect Triples</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="blocks">Basic Blocks</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ast">AST</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="tokens">Tokens</button>
+      </div>
+
+      <div id="outputContainer" class="output-container" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
